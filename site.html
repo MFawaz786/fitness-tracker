@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-blue-50 to-white min-h-screen p-4 text-gray-800 font-sans">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-3xl font-bold text-blue-700">🏋️ FitTrack Dashboard</h1>
+      <div class="flex items-center gap-4">
+        <span id="userEmail" class="text-sm text-gray-700 font-medium hidden sm:block"></span>
+        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">Logout</button>
+      </div>
+    </div>
+
+    <!-- Top Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- User Info -->
+      <section class="bg-white border border-blue-200 rounded-xl p-4 shadow-sm">
+        <h2 class="text-xl font-semibold text-blue-600 mb-2">👤 Welcome, <span id="userName"></span></h2>
+        <p><strong>Gender:</strong> <span id="userGender"></span></p>
+        <p><strong>Current Weight:</strong> <span id="userWeight"></span> kg</p>
+        <div class="mt-2">
+          <label for="newWeight" class="block text-sm font-medium">Update Weight:</label>
+          <div class="flex gap-2 mt-1">
+            <input id="newWeight" type="number" class="border border-gray-300 rounded p-1 w-24" placeholder="kg"/>
+            <button onclick="updateWeight()" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded">Update</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fitness Tip -->
+      <section class="bg-white border border-blue-200 rounded-xl p-4 shadow-sm">
+        <h2 class="text-lg font-semibold text-blue-600 mb-2">💡 Fitness Tip of the Day</h2>
+        <p id="fitnessTip" class="italic text-gray-700">Loading tip...</p>
+      </section>
+    </div>
+
+    <!-- Log Today -->
+    <section class="bg-white border border-blue-200 rounded-xl p-4 mb-6 shadow-sm">
+      <h2 class="text-xl font-semibold text-blue-600 mb-3">📝 Log Today</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <input id="foodInput" type="text" placeholder="Food (e.g., Oats)" class="border p-2 rounded w-full" />
+        <input id="calorieInput" type="number" placeholder="Calories" class="border p-2 rounded w-full" />
+        <input id="exerciseInput" type="text" placeholder="Exercise (e.g., Pushups)" class="border p-2 rounded w-full" />
+        <input id="muscleInput" type="text" placeholder="Muscle (e.g., Chest)" class="border p-2 rounded w-full" />
+      </div>
+      <button onclick="addEntry()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">Add Entry</button>
+    </section>
+
+    <!-- Weekly Calendar -->
+    <section class="bg-white border border-blue-200 rounded-xl p-4 mb-6 shadow-sm">
+      <h2 class="text-xl font-semibold text-blue-600 mb-3">📅 Weekly Calendar</h2>
+      <div id="calendar" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
+        <!-- JS will fill the 7 days -->
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // FITNESS TIPS ROTATION
+    const fitnessTips = [
+        "Track progress, not perfection.",
+      "Rest days are essential for recovery.",
+      "Maintain proper form to avoid injury.",
+      "Set realistic and measurable goals.",
+      "Push yourself because no one else is going to do it for you.",
+      "Your body can stand almost anything. It’s your mind you have to convince.",
+      "Don’t limit your challenges, challenge your limits.",
+      "Exercise is a celebration of what your body can do.",
+      "The hardest lift of all is lifting your butt off the couch.",
+      "Strength does not come from physical capacity. It comes from an indomitable will.",
+      "Fitness is not about being better than someone else; it’s about being better than you used to be.",
+      "Sweat is fat crying.",
+      "You don’t have to be extreme, just consistent.",
+      "Discipline is choosing between what you want now and what you want most.",
+      "No pain, no gain. Shut up and train.",
+      "Push harder than yesterday if you want a different tomorrow.",
+      "Success starts with self-discipline.",
+      "Train insane or remain the same.",
+      "You are stronger than you think.",
+      "Don’t stop when you’re tired. Stop when you’re done.",
+      "The only bad workout is the one you didn’t do.",
+      "Believe in yourself and all that you are.",
+      "Your health is an investment, not an expense.",
+      "Fitness is like a relationship. You can’t cheat and expect it to work.",
+      "Be proud, but never satisfied."
+    ];
+
+    let tipIndex = Math.floor(Math.random() * fitnessTips.length);
+    const tipElement = document.getElementById("fitnessTip");
+    tipElement.textContent = fitnessTips[tipIndex];
+
+    setInterval(() => {
+      tipIndex = (tipIndex + 1) % fitnessTips.length;
+      tipElement.textContent = fitnessTips[tipIndex];
+    }, 10000);
+
+    // USER DATA MOCK (simulate logged-in user)
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {
+      name: "User",
+      gender: "Male",
+      weight: 70,
+      email: "sample@email.com"
+    };
+
+    // Render user info
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userWeight').textContent = user.weight;
+    document.getElementById('userEmail').textContent = `📧 ${user.email}`;
+    document.getElementById('userGender').textContent = user.gender;
+
+    // Update weight function
+    function updateWeight() {
+      const newWeight = document.getElementById('newWeight').value;
+      if (newWeight) {
+        user.weight = parseFloat(newWeight);
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        document.getElementById('userWeight').textContent = user.weight;
+        document.getElementById('newWeight').value = "";
+      }
+    }
+
+    // Log entry function
+    function addEntry() {
+      const food = document.getElementById('foodInput').value;
+      const cal = document.getElementById('calorieInput').value;
+      const exercise = document.getElementById('exerciseInput').value;
+      const muscle = document.getElementById('muscleInput').value;
+      const date = new Date().toISOString().split('T')[0];
+
+      const entry = { food, cal, exercise, muscle, date };
+      const entries = JSON.parse(localStorage.getItem('entries') || "[]");
+      entries.push(entry);
+      localStorage.setItem('entries', JSON.stringify(entries));
+      renderCalendar();
+    }
+
+    // Render calendar
+    function renderCalendar() {
+      const calDiv = document.getElementById('calendar');
+      calDiv.innerHTML = "";
+      const today = new Date();
+      const entries = JSON.parse(localStorage.getItem('entries') || "[]");
+
+      for (let i = -3; i <= 3; i++) {
+        const d = new Date();
+        d.setDate(today.getDate() + i);
+        const isoDate = d.toISOString().split('T')[0];
+        const data = entries.filter(e => e.date === isoDate);
+
+        const dayDiv = document.createElement("div");
+        dayDiv.className = "border border-gray-300 rounded p-2";
+        dayDiv.innerHTML = `<strong>${isoDate}</strong><br/>${data.length > 0 ? data.map(e => `${e.food} (${e.cal} cal)`).join("<br/>") : "No data"}`;
+        calDiv.appendChild(dayDiv);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    // Render calendar on load
+    renderCalendar();
+  </script>
+</body>
+</html>
